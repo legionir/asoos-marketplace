@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "acme.hello-world",
+  "publisher": "acme",
+  "name": "Hello World",
+  "summary": "Example entry showing the exact shape of a marketplace submission.",
+  "kind": "app",
+  "categories": ["utilities"],
+  "repository": "https://github.com/acme/asoos-hello-world",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "locales": ["en", "fa"],
+  "versions": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "commit": "0000000000000000000000000000000000000000",
+      "artifact": "https://github.com/acme/asoos-hello-world/releases/download/v1.0.0/acme.hello-world-1.0.0.asopkg",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 12345,
+      "minKernel": "1.0.0",
+      "runtime": "iframe",
+      "permissions": [
+        { "permission": "system.read", "reason": "Show server health on the start screen" }
+      ],
+      "network": [],
+      "changelog": "First release.",
+      "publishedAt": "2027-01-01T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legionir.github.io/asoos-marketplace/schema/app-entry.schema.json",
+  "title": "asoos marketplace app entry",
+  "description": "One file per app at apps/<publisher>/<app-id>.json. Lists every published version of the app. Code never lives in this repository; each version points at a .asopkg asset on a GitHub Release of the publisher's own repository.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "publisher", "name", "summary", "kind", "repository", "license", "versions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "description": "Global app id: <publisher>.<app-name>. Must match the file path and the manifest id inside the package.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,38}\\.[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "publisher": {
+      "description": "GitHub user or organization that owns the source repository. Must equal the repository owner.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+    },
+    "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 160 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "kind": { "enum": ["app", "widget", "plugin"] },
+    "categories": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["developer", "productivity", "ai", "monitoring", "data", "security", "communication", "utilities", "other"] }
+    },
+    "repository": {
+      "description": "https URL of the publisher's public GitHub repository.",
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+    },
+    "homepage": { "type": "string", "format": "uri" },
+    "license": { "description": "SPDX identifier; must be in POLICY.md allow-list.", "type": "string" },
+    "icon": { "description": "Path of the icon inside the package (svg or png, max 256x256).", "type": "string" },
+    "locales": { "type": "array", "items": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" } },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/version" }
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "tag", "commit", "artifact", "sha256", "size", "minKernel", "runtime", "permissions", "publishedAt"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$" },
+        "tag": { "description": "Git tag in the source repository that produced this build.", "type": "string" },
+        "commit": { "description": "Full 40-char commit SHA the tag points at.", "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "artifact": {
+          "description": "Download URL of the .asopkg asset on the publisher's GitHub Release for this tag.",
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/releases/download/[^/]+/[^/]+\\.asopkg$"
+        },
+        "mirror": { "description": "Filled by the marketplace after merge: copy on the marketplace's own Release.", "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size": { "description": "Bytes; must be <= POLICY limit.", "type": "integer", "minimum": 1 },
+        "minKernel": { "type": "string" },
+        "runtime": { "enum": ["iframe", "web-component", "html"] },
+        "permissions": {
+          "description": "Exact permission list from the package manifest. Any addition vs. the previous version requires maintainer review.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["permission"],
+            "properties": {
+              "permission": { "type": "string" },
+              "reason": { "type": "string", "maxLength": 200 },
+              "scope": { "type": "object" }
+            }
+          }
+        },
+        "network": {
+          "description": "Origins the app may contact through the host bridge. Empty means none.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^https://[^/]+$" }
+        },
+        "changelog": { "type": "string", "maxLength": 2000 },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
